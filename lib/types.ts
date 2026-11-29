@@ -55,6 +55,12 @@ export type HeroSlot = {
   images: { src: string; alt: string }[];
 };
 
+export type UpcomingEvents = {
+  enabled: boolean;
+  title: string;
+  text: string;
+};
+
 export type SiteSettings = {
   siteName: string;
   siteUrl: string;
@@ -75,6 +81,7 @@ export type SeoSettings = {
 
 export type SiteContent = {
   settings: SiteSettings;
+  upcomingEvents?: UpcomingEvents;
   seo: SeoSettings;
   hero: HeroSlot[];
   collections: Record<CollectionKey, Product[]>;
