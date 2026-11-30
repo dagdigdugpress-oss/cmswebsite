@@ -44,6 +44,9 @@ export type NewsPost = {
   date: string;
   image: string;
   status?: "published" | "draft";
+  author?: string;
+  category?: string;
+  tags?: string[];
   content?: string;
   seoTitle?: string;
   seoDescription?: string;
