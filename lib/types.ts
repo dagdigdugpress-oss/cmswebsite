@@ -68,6 +68,9 @@ export type SiteSettings = {
   adminWhatsapp: string;
   contactEmail: string;
   wholesaleEmail: string;
+  bankName?: string;
+  bankAccount?: string;
+  bankHolder?: string;
 };
 
 export type SeoSettings = {

@@ -26,6 +26,16 @@ export async function POST(req: Request) {
     if (!body.filename || !body.base64) {
       return NextResponse.json({ error: "Nama file dan isi base64 wajib diisi." }, { status: 400 });
     }
+    if (!/\.(png|jpe?g|webp|avif|gif)$/i.test(body.filename)) {
+      return NextResponse.json(
+        { error: "Format file tidak diizinkan. Gunakan PNG, JPG, WebP, AVIF, atau GIF." },
+        { status: 400 },
+      );
+    }
+    const approxBytes = Math.ceil((body.base64.length * 3) / 4);
+    if (approxBytes > 5 * 1024 * 1024) {
+      return NextResponse.json({ error: "Ukuran file maksimal 5 MB." }, { status: 400 });
+    }
     const item = await uploadMedia(body.filename, body.base64);
     return NextResponse.json({ item });
   } catch (err) {

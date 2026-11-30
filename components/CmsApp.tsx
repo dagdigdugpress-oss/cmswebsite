@@ -1253,6 +1253,53 @@ export default function CmsApp({ initialAuthed }: { initialAuthed: boolean }) {
                       />
                     </div>
                   </div>
+                  <div className="grid grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Bank</label>
+                      <input
+                        type="text"
+                        value={content.settings.bankName ?? ""}
+                        onChange={(e) =>
+                          updateContent((prev) => ({
+                            ...prev,
+                            settings: { ...prev.settings, bankName: e.target.value },
+                          }))
+                        }
+                        placeholder="BCA"
+                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">No. Rekening</label>
+                      <input
+                        type="text"
+                        value={content.settings.bankAccount ?? ""}
+                        onChange={(e) =>
+                          updateContent((prev) => ({
+                            ...prev,
+                            settings: { ...prev.settings, bankAccount: e.target.value },
+                          }))
+                        }
+                        placeholder="1234567890"
+                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Atas Nama</label>
+                      <input
+                        type="text"
+                        value={content.settings.bankHolder ?? ""}
+                        onChange={(e) =>
+                          updateContent((prev) => ({
+                            ...prev,
+                            settings: { ...prev.settings, bankHolder: e.target.value },
+                          }))
+                        }
+                        placeholder="Dug Press"
+                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                      />
+                    </div>
+                  </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Pernyataan Brand (Teks Besar di Beranda)
