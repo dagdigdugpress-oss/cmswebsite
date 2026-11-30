@@ -31,6 +31,7 @@ export default function RichTextEditor({
   onUploaded: (item: MediaItem) => void;
 }) {
   const editorRef = useRef<HTMLDivElement>(null);
+  const savedRangeRef = useRef<Range | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
 
   // Sinkronkan isi awal saat modal dibuka (ubah /images/ -> /api/local-image/ untuk preview di CMS)
@@ -51,9 +52,18 @@ export default function RichTextEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const saveSelection = () => {
+    const el = editorRef.current;
+    const sel = window.getSelection();
+    if (!el || !sel || sel.rangeCount === 0) return;
+    const range = sel.getRangeAt(0);
+    if (el.contains(range.commonAncestorContainer)) {
+      savedRangeRef.current = range.cloneRange();
+    }
+  };
+
   const sync = () => {
     if (editorRef.current) {
-      // Kembalikan /api/local-image/xxx menjadi /images/xxx saat disimpan ke website utama
       const normalized = editorRef.current.innerHTML.replace(
         /src="\/api\/local-image\/([^"]+)"/g,
         (_, name: string) => `src="/images/${decodeURIComponent(name)}"`,
@@ -65,24 +75,59 @@ export default function RichTextEditor({
   const cmd = (command: string, val?: string) => {
     editorRef.current?.focus();
     document.execCommand(command, false, val);
+    saveSelection();
     sync();
   };
 
   const insertLink = () => {
+    saveSelection();
     const url = prompt("Masukkan URL link (contoh: https://dugpress.com):");
     if (!url) return;
+    const el = editorRef.current;
+    const sel = window.getSelection();
+    if (el && sel && savedRangeRef.current) {
+      el.focus();
+      sel.removeAllRanges();
+      sel.addRange(savedRangeRef.current);
+    }
     cmd("createLink", url);
   };
 
   const insertImageHtml = (src: string) => {
-    editorRef.current?.focus();
+    const el = editorRef.current;
+    if (!el) return;
     const fileName = src.replace(/^\/images\//, "");
     const preview = `/api/local-image/${encodeURIComponent(fileName)}`;
-    document.execCommand(
-      "insertHTML",
-      false,
-      `<p><img src="${preview}" alt="" style="max-width:100%;height:auto;" /></p>`,
-    );
+
+    const p = document.createElement("p");
+    const img = document.createElement("img");
+    img.src = preview;
+    img.alt = fileName;
+    img.style.maxWidth = "100%";
+    img.style.height = "auto";
+    img.style.display = "block";
+    img.style.margin = "12px 0";
+    p.appendChild(img);
+
+    el.focus();
+    const sel = window.getSelection();
+    const range = savedRangeRef.current;
+
+    if (range && el.contains(range.commonAncestorContainer)) {
+      range.deleteContents();
+      range.insertNode(p);
+      // Letakkan kursor setelah gambar
+      const after = document.createRange();
+      after.setStartAfter(p);
+      after.collapse(true);
+      sel?.removeAllRanges();
+      sel?.addRange(after);
+      savedRangeRef.current = after.cloneRange();
+    } else {
+      el.appendChild(p);
+    }
+
+    img.scrollIntoView({ block: "nearest", behavior: "smooth" });
     sync();
   };
 
@@ -151,7 +196,19 @@ export default function RichTextEditor({
         <button type="button" onClick={insertLink} title="Tambah Link" className="p-1.5 rounded hover:bg-slate-200 text-slate-700 cursor-pointer">
           <Link2 className="w-4 h-4" />
         </button>
-        <button type="button" onClick={() => setPickerOpen(true)} title="Sisipkan Gambar" className="inline-flex items-center gap-1 px-2 py-1 rounded hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">
+        <button
+          type="button"
+          onMouseDown={(e) => {
+            e.preventDefault();
+            saveSelection();
+          }}
+          onClick={() => {
+            saveSelection();
+            setPickerOpen(true);
+          }}
+          title="Sisipkan Gambar"
+          className="inline-flex items-center gap-1 px-2 py-1 rounded hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer"
+        >
           <ImageIcon className="w-4 h-4" />
           Gambar
         </button>
@@ -165,8 +222,11 @@ export default function RichTextEditor({
         ref={editorRef}
         contentEditable
         onInput={sync}
+        onKeyUp={saveSelection}
+        onMouseUp={saveSelection}
+        onBlur={saveSelection}
         data-placeholder="Mulai menulis artikel Anda di sini..."
-        className="min-h-[340px] max-h-[52vh] overflow-y-auto p-5 text-[15px] leading-relaxed text-slate-800 focus:outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-slate-400 [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:my-3 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:my-3 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:my-2 [&_p]:my-3 [&_blockquote]:italic [&_blockquote]:pl-4 [&_blockquote]:border-l-2 [&_blockquote]:border-slate-300 [&_blockquote]:my-4 [&_blockquote]:text-slate-700 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:my-3 [&_a]:text-teal-700 [&_a]:underline [&_hr]:my-5 [&_hr]:border-slate-200"
+        className="min-h-[340px] max-h-[52vh] overflow-y-auto p-5 text-[15px] leading-relaxed text-slate-800 focus:outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-slate-400 [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:my-3 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:my-3 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:my-2 [&_p]:my-3 [&_blockquote]:italic [&_blockquote]:pl-4 [&_blockquote]:border-l-2 [&_blockquote]:border-slate-300 [&_blockquote]:my-4 [&_blockquote]:text-slate-700 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:my-3 [&_a]:text-teal-700 [&_a]:underline [&_hr]:my-5 [&_hr]:border-slate-200 [&_img]:max-w-full [&_img]:h-auto [&_img]:my-3 [&_img]:block [&_img]:rounded"
       />
 
       <MediaPickerModal
