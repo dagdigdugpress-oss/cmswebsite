@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Image as ImageIcon, Rocket, Save, X } from "lucide-react";
+import { Image as ImageIcon, Plus, Rocket, Save, X } from "lucide-react";
 import type { MediaItem, NewsPost } from "@/lib/types";
 import MediaPickerModal from "./MediaPickerModal";
 import RichTextEditor from "./RichTextEditor";
@@ -36,10 +36,12 @@ export default function ArticleModal({
       new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }),
   );
   const [image, setImage] = useState(initial?.image ?? "/images/news-1.jpg");
+  const [gallery, setGallery] = useState<string[]>(initial?.gallery ?? []);
   const [content, setContent] = useState(initial?.content ?? "");
   const [seoTitle, setSeoTitle] = useState(initial?.seoTitle ?? "");
   const [seoDescription, setSeoDescription] = useState(initial?.seoDescription ?? "");
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [galleryPickerOpen, setGalleryPickerOpen] = useState(false);
 
   const submitWithStatus = (targetStatus: "published" | "draft") => {
     const cleanTitle = title.trim();
@@ -59,6 +61,7 @@ export default function ArticleModal({
         title: cleanTitle,
         date: date.trim(),
         image: image.trim() || "/images/news-1.jpg",
+        ...(gallery.length > 0 ? { gallery } : {}),
         status: targetStatus,
         author: author.trim() || "Tim Dug Press",
         category: category.trim() || "News",
@@ -213,6 +216,47 @@ export default function ArticleModal({
               </div>
             </div>
 
+            <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-slate-700">
+                  Galeri Foto Artikel ({gallery.length})
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setGalleryPickerOpen(true)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Tambah Foto
+                </button>
+              </div>
+              {gallery.length === 0 ? (
+                <p className="text-[11px] text-slate-400">
+                  Bisa tambah 3, 4, atau lebih foto di sini (atau pakai tombol <strong>Gambar</strong> di editor untuk menyisipkan foto di tengah teks).
+                </p>
+              ) : (
+                <div className="grid grid-cols-3 gap-2">
+                  {gallery.map((g, idx) => {
+                    const gName = g.replace(/^\/images\//, "");
+                    const gPreview = media.find((m) => m.name === gName)?.previewUrl;
+                    return (
+                      <div key={`${g}-${idx}`} className="relative aspect-square rounded-lg overflow-hidden bg-slate-100 border border-slate-200">
+                        {gPreview && <img src={gPreview} alt="" className="w-full h-full object-cover" />}
+                        <button
+                          type="button"
+                          onClick={() => setGallery((prev) => prev.filter((_, j) => j !== idx))}
+                          className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center text-xs cursor-pointer"
+                          title="Hapus foto"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
             <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
               <div className="text-xs font-bold text-slate-700">SEO Artikel (Opsional)</div>
               <input
@@ -239,6 +283,14 @@ export default function ArticleModal({
         media={media}
         onClose={() => setPickerOpen(false)}
         onSelect={setImage}
+        onUploaded={onUploaded}
+      />
+
+      <MediaPickerModal
+        open={galleryPickerOpen}
+        media={media}
+        onClose={() => setGalleryPickerOpen(false)}
+        onSelect={(path) => setGallery((prev) => [...prev, path])}
         onUploaded={onUploaded}
       />
     </div>

@@ -33,23 +33,32 @@ export default function RichTextEditor({
   const editorRef = useRef<HTMLDivElement>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
 
-  // Sinkronkan isi awal saat modal dibuka
+  // Sinkronkan isi awal saat modal dibuka (ubah /images/ -> /api/local-image/ untuk preview di CMS)
   useEffect(() => {
     const el = editorRef.current;
     if (!el) return;
-    if (el.innerHTML !== value) {
-      el.innerHTML = value
-        ? value.includes("<")
-          ? value
-          : `<p>${value.replace(/\n\n+/g, "</p><p>").replace(/\n/g, "<br/>")}</p>`
-        : "";
+    const rawHtml = value
+      ? value.includes("<")
+        ? value
+        : `<p>${value.replace(/\n\n+/g, "</p><p>").replace(/\n/g, "<br/>")}</p>`
+      : "";
+    const forEditor = rawHtml.replace(/src="\/images\/([^"]+)"/g, (_, name: string) => {
+      return `src="/api/local-image/${encodeURIComponent(name)}"`;
+    });
+    if (el.innerHTML !== forEditor) {
+      el.innerHTML = forEditor;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const sync = () => {
     if (editorRef.current) {
-      onChange(editorRef.current.innerHTML);
+      // Kembalikan /api/local-image/xxx menjadi /images/xxx saat disimpan ke website utama
+      const normalized = editorRef.current.innerHTML.replace(
+        /src="\/api\/local-image\/([^"]+)"/g,
+        (_, name: string) => `src="/images/${decodeURIComponent(name)}"`,
+      );
+      onChange(normalized);
     }
   };
 
@@ -67,13 +76,12 @@ export default function RichTextEditor({
 
   const insertImageHtml = (src: string) => {
     editorRef.current?.focus();
-    // Di dalam editor CMS gunakan /api/local-image/... untuk preview, tapi simpan path /images/...
     const fileName = src.replace(/^\/images\//, "");
-    const preview = media.find((m) => m.name === fileName)?.previewUrl || src;
+    const preview = `/api/local-image/${encodeURIComponent(fileName)}`;
     document.execCommand(
       "insertHTML",
       false,
-      `<p><img src="${src}" data-preview="${preview}" alt="" style="max-width:100%;height:auto;" /></p>`,
+      `<p><img src="${preview}" alt="" style="max-width:100%;height:auto;" /></p>`,
     );
     sync();
   };
