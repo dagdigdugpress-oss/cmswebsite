@@ -13,6 +13,7 @@ import {
   Redo2,
   RemoveFormatting,
   Strikethrough,
+  Trash2,
   Underline,
   Undo2,
 } from "lucide-react";
@@ -32,6 +33,7 @@ export default function RichTextEditor({
 }) {
   const editorRef = useRef<HTMLDivElement>(null);
   const savedRangeRef = useRef<Range | null>(null);
+  const [selectedImg, setSelectedImg] = useState<HTMLImageElement | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
 
   // Sinkronkan isi awal saat modal dibuka (ubah /images/ -> /api/local-image/ untuk preview di CMS)
@@ -131,6 +133,17 @@ export default function RichTextEditor({
     sync();
   };
 
+  const removeSelectedImage = () => {
+    if (!selectedImg) return;
+    const parent = selectedImg.parentElement;
+    selectedImg.remove();
+    if (parent && parent.tagName === "P" && parent.innerHTML.trim() === "") {
+      parent.remove();
+    }
+    setSelectedImg(null);
+    sync();
+  };
+
   return (
     <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
       <div className="px-4 py-2.5 border-b border-slate-200 font-bold text-sm text-slate-900">
@@ -215,6 +228,16 @@ export default function RichTextEditor({
         <button type="button" onClick={() => cmd("removeFormat")} title="Hapus Format" className="p-1.5 rounded hover:bg-slate-200 text-slate-500 cursor-pointer">
           <RemoveFormatting className="w-4 h-4" />
         </button>
+        {selectedImg && (
+          <button
+            type="button"
+            onClick={removeSelectedImage}
+            className="ml-auto inline-flex items-center gap-1 px-2.5 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            Hapus Gambar
+          </button>
+        )}
       </div>
 
       {/* Editable Area */}
@@ -222,6 +245,26 @@ export default function RichTextEditor({
         ref={editorRef}
         contentEditable
         onInput={sync}
+        onClick={(e) => {
+          const target = e.target as HTMLElement;
+          if (selectedImg && selectedImg !== target) {
+            selectedImg.style.outline = "";
+          }
+          if (target.tagName === "IMG") {
+            const imgEl = target as HTMLImageElement;
+            imgEl.style.outline = "3px solid #2563eb";
+            setSelectedImg(imgEl);
+          } else {
+            setSelectedImg(null);
+          }
+          saveSelection();
+        }}
+        onKeyDown={(e) => {
+          if (selectedImg && (e.key === "Backspace" || e.key === "Delete")) {
+            e.preventDefault();
+            removeSelectedImage();
+          }
+        }}
         onKeyUp={saveSelection}
         onMouseUp={saveSelection}
         onBlur={saveSelection}
