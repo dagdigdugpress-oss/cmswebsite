@@ -3,27 +3,37 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
+  Briefcase,
   Calendar,
   CheckCircle2,
   Copy,
   ExternalLink,
   FileText,
   Globe,
+  Handshake,
+  Home,
   Image as ImageIcon,
+  Info,
   LayoutDashboard,
   LogOut,
+  Mail,
+  Menu,
+  PanelBottom,
   Pencil,
   Plus,
   Search,
-  Settings,
-  SlidersHorizontal,
+  Share2,
+  ShoppingBag,
   Trash2,
+  Truck,
   Upload,
+  Users,
 } from "lucide-react";
 import LoginForm from "./LoginForm";
 import ProductModal from "./ProductModal";
 import ArticleModal from "./ArticleModal";
 import MediaPickerModal from "./MediaPickerModal";
+import CmsSections, { type SectionTab } from "./CmsSections";
 import type {
   CollectionKey,
   MediaItem,
@@ -33,7 +43,28 @@ import type {
   SiteContent,
 } from "@/lib/types";
 
-type Tab = "dashboard" | "catalog" | "articles" | "hero" | "events" | "media" | "seo" | "settings";
+type Tab =
+  | "dashboard"
+  | "books"
+  | "merch"
+  | "articles"
+  | "events"
+  | "media"
+  | "seo"
+  | SectionTab;
+
+const SECTION_TABS = new Set<string>([
+  "about",
+  "contributors",
+  "contact",
+  "distribution",
+  "collaboration",
+  "partnership",
+  "homepage",
+  "navigation",
+  "footer",
+  "social",
+]);
 
 const COLLECTION_LABELS: Record<CollectionKey, string> = {
   "all-books": "All Books",
@@ -220,14 +251,21 @@ export default function CmsApp({ initialAuthed }: { initialAuthed: boolean }) {
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
     return allFlatProducts.filter(({ col, product }) => {
-      if (colFilter !== "all" && col !== colFilter) return false;
+      if (tab === "books") {
+        if (col !== "all-books" && col !== "dug-press-books") return false;
+        if (colFilter !== "all" && col !== colFilter) return false;
+      } else if (tab === "merch") {
+        if (col !== "merch") return false;
+      } else if (colFilter !== "all" && col !== colFilter) {
+        return false;
+      }
       if (!q) return true;
       return (
         product.title.toLowerCase().includes(q) ||
         product.handle.toLowerCase().includes(q)
       );
     });
-  }, [allFlatProducts, colFilter, search]);
+  }, [allFlatProducts, colFilter, search, tab]);
 
   const filteredArticles = useMemo(() => {
     if (!content) return [];
@@ -265,103 +303,196 @@ export default function CmsApp({ initialAuthed }: { initialAuthed: boolean }) {
             </span>
           </div>
 
-          <nav className="p-3 space-y-5 text-sm">
+          <nav className="p-3 space-y-4 text-sm overflow-y-auto flex-1">
             <div>
-              <div className="px-3 mb-1.5 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
+              <div className="px-3 mb-1 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
                 Overview
               </div>
               <button
                 onClick={() => setTab("dashboard")}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left transition cursor-pointer ${
+                className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-left transition cursor-pointer ${
                   tab === "dashboard" ? "bg-blue-600/20 text-white font-semibold" : "hover:bg-slate-800"
                 }`}
               >
-                <LayoutDashboard className="w-4 h-4" />
+                <LayoutDashboard className="w-4 h-4 shrink-0" />
                 Dashboard
               </button>
             </div>
 
             <div>
-              <div className="px-3 mb-1.5 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
-                Konten
+              <div className="px-3 mb-1 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
+                Publication
               </div>
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 <button
-                  onClick={() => setTab("catalog")}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left transition cursor-pointer ${
-                    tab === "catalog" ? "bg-blue-600/20 text-white font-semibold" : "hover:bg-slate-800"
+                  onClick={() => { setColFilter("all"); setTab("books"); }}
+                  className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-left transition cursor-pointer ${
+                    tab === "books" ? "bg-blue-600/20 text-white font-semibold" : "hover:bg-slate-800"
                   }`}
                 >
-                  <BookOpen className="w-4 h-4" />
-                  Katalog &amp; Produk
+                  <BookOpen className="w-4 h-4 shrink-0" />
+                  Books Management
+                </button>
+                <button
+                  onClick={() => { setColFilter("merch"); setTab("merch"); }}
+                  className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-left transition cursor-pointer ${
+                    tab === "merch" ? "bg-blue-600/20 text-white font-semibold" : "hover:bg-slate-800"
+                  }`}
+                >
+                  <ShoppingBag className="w-4 h-4 shrink-0" />
+                  Merch Management
                 </button>
                 <button
                   onClick={() => setTab("articles")}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left transition cursor-pointer ${
+                  className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-left transition cursor-pointer ${
                     tab === "articles" ? "bg-blue-600/20 text-white font-semibold" : "hover:bg-slate-800"
                   }`}
                 >
-                  <FileText className="w-4 h-4" />
-                  Artikel (News)
-                </button>
-                <button
-                  onClick={() => setTab("hero")}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left transition cursor-pointer ${
-                    tab === "hero" ? "bg-blue-600/20 text-white font-semibold" : "hover:bg-slate-800"
-                  }`}
-                >
-                  <SlidersHorizontal className="w-4 h-4" />
-                  Hero &amp; Slider
+                  <FileText className="w-4 h-4 shrink-0" />
+                  News Management
                 </button>
                 <button
                   onClick={() => setTab("events")}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left transition cursor-pointer ${
+                  className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-left transition cursor-pointer ${
                     tab === "events" ? "bg-blue-600/20 text-white font-semibold" : "hover:bg-slate-800"
                   }`}
                 >
-                  <Calendar className="w-4 h-4" />
-                  Upcoming Events
+                  <Calendar className="w-4 h-4 shrink-0" />
+                  Events Management
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div className="px-3 mb-1 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
+                People
+              </div>
+              <div className="space-y-0.5">
+                <button
+                  onClick={() => setTab("about")}
+                  className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-left transition cursor-pointer ${
+                    tab === "about" ? "bg-blue-600/20 text-white font-semibold" : "hover:bg-slate-800"
+                  }`}
+                >
+                  <Info className="w-4 h-4 shrink-0" />
+                  About DugPress
+                </button>
+                <button
+                  onClick={() => setTab("contributors")}
+                  className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-left transition cursor-pointer ${
+                    tab === "contributors" ? "bg-blue-600/20 text-white font-semibold" : "hover:bg-slate-800"
+                  }`}
+                >
+                  <Users className="w-4 h-4 shrink-0" />
+                  Contributors Management
+                </button>
+                <button
+                  onClick={() => setTab("contact")}
+                  className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-left transition cursor-pointer ${
+                    tab === "contact" ? "bg-blue-600/20 text-white font-semibold" : "hover:bg-slate-800"
+                  }`}
+                >
+                  <Mail className="w-4 h-4 shrink-0" />
+                  Contact Information
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div className="px-3 mb-1 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
+                Service
+              </div>
+              <div className="space-y-0.5">
+                <button
+                  onClick={() => setTab("distribution")}
+                  className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-left transition cursor-pointer ${
+                    tab === "distribution" ? "bg-blue-600/20 text-white font-semibold" : "hover:bg-slate-800"
+                  }`}
+                >
+                  <Truck className="w-4 h-4 shrink-0" />
+                  Distribution
+                </button>
+                <button
+                  onClick={() => setTab("collaboration")}
+                  className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-left transition cursor-pointer ${
+                    tab === "collaboration" ? "bg-blue-600/20 text-white font-semibold" : "hover:bg-slate-800"
+                  }`}
+                >
+                  <Briefcase className="w-4 h-4 shrink-0" />
+                  Collaboration
+                </button>
+                <button
+                  onClick={() => setTab("partnership")}
+                  className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-left transition cursor-pointer ${
+                    tab === "partnership" ? "bg-blue-600/20 text-white font-semibold" : "hover:bg-slate-800"
+                  }`}
+                >
+                  <Handshake className="w-4 h-4 shrink-0" />
+                  Partnership
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div className="px-3 mb-1 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
+                General Settings
+              </div>
+              <div className="space-y-0.5">
+                <button
+                  onClick={() => setTab("homepage")}
+                  className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-left transition cursor-pointer ${
+                    tab === "homepage" ? "bg-blue-600/20 text-white font-semibold" : "hover:bg-slate-800"
+                  }`}
+                >
+                  <Home className="w-4 h-4 shrink-0" />
+                  Homepage Content
+                </button>
+                <button
+                  onClick={() => setTab("navigation")}
+                  className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-left transition cursor-pointer ${
+                    tab === "navigation" ? "bg-blue-600/20 text-white font-semibold" : "hover:bg-slate-800"
+                  }`}
+                >
+                  <Menu className="w-4 h-4 shrink-0" />
+                  Navigation Settings
+                </button>
+                <button
+                  onClick={() => setTab("footer")}
+                  className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-left transition cursor-pointer ${
+                    tab === "footer" ? "bg-blue-600/20 text-white font-semibold" : "hover:bg-slate-800"
+                  }`}
+                >
+                  <PanelBottom className="w-4 h-4 shrink-0" />
+                  Footer Settings
+                </button>
+                <button
+                  onClick={() => setTab("social")}
+                  className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-left transition cursor-pointer ${
+                    tab === "social" ? "bg-blue-600/20 text-white font-semibold" : "hover:bg-slate-800"
+                  }`}
+                >
+                  <Share2 className="w-4 h-4 shrink-0" />
+                  Social Media
                 </button>
                 <button
                   onClick={() => setTab("media")}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left transition cursor-pointer ${
+                  className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-left transition cursor-pointer ${
                     tab === "media" ? "bg-blue-600/20 text-white font-semibold" : "hover:bg-slate-800"
                   }`}
                 >
-                  <ImageIcon className="w-4 h-4" />
+                  <ImageIcon className="w-4 h-4 shrink-0" />
                   Media Library
                 </button>
+                <button
+                  onClick={() => setTab("seo")}
+                  className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-left transition cursor-pointer ${
+                    tab === "seo" ? "bg-blue-600/20 text-white font-semibold" : "hover:bg-slate-800"
+                  }`}
+                >
+                  <Globe className="w-4 h-4 shrink-0" />
+                  SEO &amp; Meta
+                </button>
               </div>
-            </div>
-
-            <div>
-              <div className="px-3 mb-1.5 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
-                Optimasi
-              </div>
-              <button
-                onClick={() => setTab("seo")}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left transition cursor-pointer ${
-                  tab === "seo" ? "bg-blue-600/20 text-white font-semibold" : "hover:bg-slate-800"
-                }`}
-              >
-                <Globe className="w-4 h-4" />
-                SEO &amp; Meta
-              </button>
-            </div>
-
-            <div>
-              <div className="px-3 mb-1.5 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
-                Sistem
-              </div>
-              <button
-                onClick={() => setTab("settings")}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left transition cursor-pointer ${
-                  tab === "settings" ? "bg-blue-600/20 text-white font-semibold" : "hover:bg-slate-800"
-                }`}
-              >
-                <Settings className="w-4 h-4" />
-                Pengaturan
-              </button>
             </div>
           </nav>
         </div>
@@ -410,13 +541,18 @@ export default function CmsApp({ initialAuthed }: { initialAuthed: boolean }) {
             )}
             <button
               onClick={() => {
-                setTab("catalog");
-                setProductModal({ open: true, collection: "all-books" });
+                if (tab === "merch") {
+                  setProductModal({ open: true, collection: "merch" });
+                } else {
+                  setColFilter("all");
+                  setTab("books");
+                  setProductModal({ open: true, collection: "all-books" });
+                }
               }}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              Produk Baru
+              {tab === "merch" ? "Merch Baru" : "Buku Baru"}
             </button>
             <button
               onClick={handleLogout}
@@ -559,46 +695,57 @@ export default function CmsApp({ initialAuthed }: { initialAuthed: boolean }) {
             </>
           )}
 
-          {/* KATALOG & PRODUK */}
-          {content && tab === "catalog" && (
+          {/* BOOKS & MERCH MANAGEMENT */}
+          {content && (tab === "books" || tab === "merch") && (
             <>
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h1 className="text-2xl font-bold text-slate-900">Katalog &amp; Produk</h1>
+                  <h1 className="text-2xl font-bold text-slate-900">
+                    {tab === "books" ? "Books Management" : "Merch Management"}
+                  </h1>
                   <p className="text-sm text-slate-500">
-                    Tambah, edit, hapus produk, atur harga, atau tandai Sold Out.
+                    {tab === "books"
+                      ? "Kelola katalog buku (All Books & Dug Press Books) — otomatis tampil di All Books website."
+                      : "Kelola katalog merchandise — otomatis tampil di section Merch website."}
                   </p>
                 </div>
                 <button
-                  onClick={() => setProductModal({ open: true, collection: colFilter === "all" ? "all-books" : colFilter })}
+                  onClick={() =>
+                    setProductModal({
+                      open: true,
+                      collection: tab === "merch" ? "merch" : colFilter === "dug-press-books" ? "dug-press-books" : "all-books",
+                    })
+                  }
                   className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
-                  Tambah Produk
+                  {tab === "books" ? "Tambah Buku" : "Tambah Merch"}
                 </button>
               </div>
 
-              <div className="flex flex-wrap gap-2">
-                <button
-                  onClick={() => setColFilter("all")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
-                    colFilter === "all" ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-200"
-                  }`}
-                >
-                  Semua ({allFlatProducts.length})
-                </button>
-                {(Object.keys(COLLECTION_LABELS) as CollectionKey[]).map((key) => (
+              {tab === "books" && (
+                <div className="flex flex-wrap gap-2">
                   <button
-                    key={key}
-                    onClick={() => setColFilter(key)}
+                    onClick={() => setColFilter("all")}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
-                      colFilter === key ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-200"
+                      colFilter === "all" ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-200"
                     }`}
                   >
-                    {COLLECTION_LABELS[key]} ({content.collections[key].length})
+                    Semua Buku ({content.collections["all-books"].length + content.collections["dug-press-books"].length})
                   </button>
-                ))}
-              </div>
+                  {(["all-books", "dug-press-books"] as CollectionKey[]).map((key) => (
+                    <button
+                      key={key}
+                      onClick={() => setColFilter(key)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+                        colFilter === key ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-200"
+                      }`}
+                    >
+                      {COLLECTION_LABELS[key]} ({content.collections[key].length})
+                    </button>
+                  ))}
+                </div>
+              )}
 
               <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
                 <table className="w-full text-left text-sm">
@@ -769,124 +916,16 @@ export default function CmsApp({ initialAuthed }: { initialAuthed: boolean }) {
             </>
           )}
 
-          {/* HERO & SLIDER */}
-          {content && tab === "hero" && (
-            <>
-              <div>
-                <h1 className="text-2xl font-bold text-slate-900">Hero &amp; Slider Beranda</h1>
-                <p className="text-sm text-slate-500">
-                  Atur 2 kotak foto utama di bawah header dan foto-foto slide otomatisnya.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {content.hero.map((slot, slotIdx) => (
-                  <div key={slotIdx} className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
-                    <div className="flex items-center justify-between">
-                      <h2 className="font-bold text-slate-900">Slot Hero #{slotIdx + 1}</h2>
-                      <button
-                        onClick={() => setHeroPicker({ open: true, slotIdx })}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        Tambah Foto Slide
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-600 mb-1">Caption</label>
-                        <input
-                          type="text"
-                          value={slot.caption}
-                          onChange={(e) =>
-                            updateContent((prev) => ({
-                              ...prev,
-                              hero: prev.hero.map((h, i) =>
-                                i === slotIdx ? { ...h, caption: e.target.value } : h,
-                              ),
-                            }))
-                          }
-                          className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-600 mb-1">Link Tujuan</label>
-                        <input
-                          type="text"
-                          value={slot.href}
-                          onChange={(e) =>
-                            updateContent((prev) => ({
-                              ...prev,
-                              hero: prev.hero.map((h, i) =>
-                                i === slotIdx ? { ...h, href: e.target.value } : h,
-                              ),
-                            }))
-                          }
-                          className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      {slot.images.map((img, imgIdx) => {
-                        const imgName = img.src.replace(/^\/images\//, "");
-                        const preview = media.find((m) => m.name === imgName)?.previewUrl;
-                        return (
-                          <div key={imgIdx} className="flex items-center gap-3 p-2 rounded-lg border border-slate-200 bg-slate-50">
-                            <div className="w-12 h-12 rounded bg-slate-200 overflow-hidden shrink-0">
-                              {preview && <img src={preview} alt={img.alt} className="w-full h-full object-cover" />}
-                            </div>
-                            <div className="flex-1 min-w-0 space-y-1">
-                              <div className="text-xs font-semibold text-slate-700 truncate">{img.src}</div>
-                              <input
-                                type="text"
-                                value={img.alt}
-                                onChange={(e) =>
-                                  updateContent((prev) => ({
-                                    ...prev,
-                                    hero: prev.hero.map((h, i) =>
-                                      i === slotIdx
-                                        ? {
-                                            ...h,
-                                            images: h.images.map((im, j) =>
-                                              j === imgIdx ? { ...im, alt: e.target.value } : im,
-                                            ),
-                                          }
-                                        : h,
-                                    ),
-                                  }))
-                                }
-                                placeholder="Alt text foto..."
-                                className="w-full px-2 py-1 text-xs border border-slate-300 rounded bg-white"
-                              />
-                            </div>
-                            <button
-                              onClick={() =>
-                                updateContent(
-                                  (prev) => ({
-                                    ...prev,
-                                    hero: prev.hero.map((h, i) =>
-                                      i === slotIdx
-                                        ? { ...h, images: h.images.filter((_, j) => j !== imgIdx) }
-                                        : h,
-                                    ),
-                                  }),
-                                  `Hapus foto slide di ${slot.caption}`,
-                                )
-                              }
-                              className="p-1.5 text-red-600 hover:bg-red-100 rounded cursor-pointer"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </>
+          {/* PEOPLE, SERVICE & GENERAL SETTINGS SECTIONS */}
+          {content && SECTION_TABS.has(tab) && (
+            <CmsSections
+              tab={tab as SectionTab}
+              content={content}
+              media={media}
+              mode={mode}
+              updateContent={updateContent}
+              onOpenHeroPicker={(slotIdx) => setHeroPicker({ open: true, slotIdx })}
+            />
           )}
 
           {/* UPCOMING EVENTS (RUNNING TEXT) */}
@@ -1167,182 +1206,6 @@ export default function CmsApp({ initialAuthed }: { initialAuthed: boolean }) {
             </>
           )}
 
-          {/* PENGATURAN */}
-          {content && tab === "settings" && (
-            <>
-              <div>
-                <h1 className="text-2xl font-bold text-slate-900">Pengaturan</h1>
-                <p className="text-sm text-slate-500">
-                  Atur profil toko, nomor WhatsApp checkout, pernyataan brand, dan status koneksi GitHub.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Website</label>
-                    <input
-                      type="text"
-                      value={content.settings.siteName}
-                      onChange={(e) =>
-                        updateContent((prev) => ({
-                          ...prev,
-                          settings: { ...prev.settings, siteName: e.target.value },
-                        }))
-                      }
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">URL Website Live</label>
-                    <input
-                      type="text"
-                      value={content.settings.siteUrl}
-                      onChange={(e) =>
-                        updateContent((prev) => ({
-                          ...prev,
-                          settings: { ...prev.settings, siteUrl: e.target.value },
-                        }))
-                      }
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Nomor WhatsApp Admin Checkout (format 628xxx)
-                    </label>
-                    <input
-                      type="text"
-                      value={content.settings.adminWhatsapp}
-                      onChange={(e) =>
-                        updateContent((prev) => ({
-                          ...prev,
-                          settings: { ...prev.settings, adminWhatsapp: e.target.value },
-                        }))
-                      }
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">Email Kontak</label>
-                      <input
-                        type="email"
-                        value={content.settings.contactEmail}
-                        onChange={(e) =>
-                          updateContent((prev) => ({
-                            ...prev,
-                            settings: { ...prev.settings, contactEmail: e.target.value },
-                          }))
-                        }
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">Email Wholesale</label>
-                      <input
-                        type="email"
-                        value={content.settings.wholesaleEmail}
-                        onChange={(e) =>
-                          updateContent((prev) => ({
-                            ...prev,
-                            settings: { ...prev.settings, wholesaleEmail: e.target.value },
-                          }))
-                        }
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
-                      />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-3 gap-3">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Bank</label>
-                      <input
-                        type="text"
-                        value={content.settings.bankName ?? ""}
-                        onChange={(e) =>
-                          updateContent((prev) => ({
-                            ...prev,
-                            settings: { ...prev.settings, bankName: e.target.value },
-                          }))
-                        }
-                        placeholder="BCA"
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">No. Rekening</label>
-                      <input
-                        type="text"
-                        value={content.settings.bankAccount ?? ""}
-                        onChange={(e) =>
-                          updateContent((prev) => ({
-                            ...prev,
-                            settings: { ...prev.settings, bankAccount: e.target.value },
-                          }))
-                        }
-                        placeholder="1234567890"
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">Atas Nama</label>
-                      <input
-                        type="text"
-                        value={content.settings.bankHolder ?? ""}
-                        onChange={(e) =>
-                          updateContent((prev) => ({
-                            ...prev,
-                            settings: { ...prev.settings, bankHolder: e.target.value },
-                          }))
-                        }
-                        placeholder="Dug Press"
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Pernyataan Brand (Teks Besar di Beranda)
-                    </label>
-                    <textarea
-                      rows={4}
-                      value={content.settings.brandStatement}
-                      onChange={(e) =>
-                        updateContent((prev) => ({
-                          ...prev,
-                          settings: { ...prev.settings, brandStatement: e.target.value },
-                        }))
-                      }
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
-                    />
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3 h-fit">
-                  <div className="font-bold text-slate-900">Status Sinkronisasi GitHub</div>
-                  <div className="text-sm text-slate-600">
-                    Mode aktif:{" "}
-                    <span
-                      className={`font-bold px-2 py-0.5 rounded text-xs ${
-                        mode?.mode === "github"
-                          ? "bg-emerald-100 text-emerald-700"
-                          : "bg-amber-100 text-amber-800"
-                      }`}
-                    >
-                      {mode?.mode === "github" ? "GitHub API (Auto-Deploy Vercel)" : "Mode Lokal (Preview)"}
-                    </span>
-                  </div>
-                  <div className="text-xs text-slate-500 space-y-1">
-                    <div>Repository: <strong>{mode?.owner}/{mode?.repo}</strong> (branch: {mode?.branch})</div>
-                    <div>
-                      Untuk mengaktifkan auto-commit ke GitHub &amp; rebuild Vercel otomatis, isi{" "}
-                      <code>GITHUB_TOKEN</code> di file <code>.env.local</code> (atau Environment Variables di Vercel).
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </>
-          )}
         </main>
       </div>
 

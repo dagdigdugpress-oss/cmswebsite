@@ -65,6 +65,50 @@ export type UpcomingEvents = {
   text: string;
 };
 
+export type Contributor = {
+  id: string;
+  name: string;
+  role: string;
+  bio?: string;
+  link?: string;
+};
+
+export type PeopleSettings = {
+  aboutTitle?: string;
+  aboutContent?: string;
+  contributors?: Contributor[];
+  contactPhone?: string;
+  contactAddress?: string;
+  contactHours?: string;
+  contactNote?: string;
+};
+
+export type ServiceSettings = {
+  distributionTitle?: string;
+  distributionContent?: string;
+  collaborationTitle?: string;
+  collaborationContent?: string;
+  partnershipTitle?: string;
+  partnershipContent?: string;
+};
+
+export type NavLinkItem = {
+  label: string;
+  href: string;
+};
+
+export type FooterSettings = {
+  shopLinks?: NavLinkItem[];
+  infoLinks?: NavLinkItem[];
+  newsletterText?: string;
+  copyrightText?: string;
+};
+
+export type SocialLinkItem = {
+  label: string;
+  url: string;
+};
+
 export type SiteSettings = {
   siteName: string;
   siteUrl: string;
@@ -89,6 +133,11 @@ export type SeoSettings = {
 export type SiteContent = {
   settings: SiteSettings;
   upcomingEvents?: UpcomingEvents;
+  people?: PeopleSettings;
+  service?: ServiceSettings;
+  navigation?: NavLinkItem[];
+  footer?: FooterSettings;
+  social?: SocialLinkItem[];
   seo: SeoSettings;
   hero: HeroSlot[];
   collections: Record<CollectionKey, Product[]>;
