@@ -46,6 +46,9 @@ export default function CmsSections({
     { label: "All Books", href: "/collections/all-books" },
     { label: "Merch", href: "/collections/merch" },
     { label: "News", href: "/news" },
+    { label: "About", href: "/about" },
+    { label: "Service", href: "/service" },
+    { label: "Contact", href: "/contact" },
   ];
   const social: SocialLinkItem[] = content.social ?? [];
   const contributors: Contributor[] = people.contributors ?? [];
