@@ -83,8 +83,12 @@ export default function CmsSections({
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">Deskripsi About DugPress</label>
+            <p className="text-[11px] text-slate-500 mb-1">
+              Pisahkan paragraf dengan satu baris kosong. Paragraf pertama tampil sebagai kalimat besar,
+              paragraf berikutnya tampil sebagai isi di bawahnya.
+            </p>
             <textarea
-              rows={6}
+              rows={14}
               value={people.aboutContent ?? content.settings.brandStatement}
               onChange={(e) => setPeople({ aboutContent: e.target.value })}
               className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
@@ -173,18 +177,18 @@ export default function CmsSections({
                   className="px-3 py-1.5 text-sm border border-slate-300 rounded-lg"
                 />
               </div>
+              <textarea
+                rows={4}
+                value={c.bio ?? ""}
+                onChange={(e) =>
+                  setPeople({
+                    contributors: contributors.map((x) => (x.id === c.id ? { ...x, bio: e.target.value } : x)),
+                  })
+                }
+                placeholder="Bio singkat (opsional)"
+                className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg"
+              />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input
-                  type="text"
-                  value={c.bio ?? ""}
-                  onChange={(e) =>
-                    setPeople({
-                      contributors: contributors.map((x) => (x.id === c.id ? { ...x, bio: e.target.value } : x)),
-                    })
-                  }
-                  placeholder="Bio singkat (opsional)"
-                  className="px-3 py-1.5 text-xs border border-slate-300 rounded-lg"
-                />
                 <input
                   type="text"
                   value={c.link ?? ""}
@@ -196,6 +200,36 @@ export default function CmsSections({
                   placeholder="Link Instagram / Website (opsional)"
                   className="px-3 py-1.5 text-xs border border-slate-300 rounded-lg"
                 />
+                <div className="flex items-center gap-2">
+                  {c.photo && (
+                    <img
+                      src={media.find((m) => m.path === c.photo)?.previewUrl ?? c.photo}
+                      alt=""
+                      className="w-8 h-10 object-cover rounded border border-slate-200"
+                    />
+                  )}
+                  <select
+                    value={c.photo ?? ""}
+                    onChange={(e) =>
+                      setPeople({
+                        contributors: contributors.map((x) =>
+                          x.id === c.id ? { ...x, photo: e.target.value || undefined } : x,
+                        ),
+                      })
+                    }
+                    className="flex-1 min-w-0 px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"
+                  >
+                    <option value="">Foto (pilih dari Media)</option>
+                    {c.photo && !media.some((m) => m.path === c.photo) && (
+                      <option value={c.photo}>{c.photo}</option>
+                    )}
+                    {media.map((m) => (
+                      <option key={m.path} value={m.path}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </div>
           ))}

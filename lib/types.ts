@@ -71,6 +71,7 @@ export type Contributor = {
   role: string;
   bio?: string;
   link?: string;
+  photo?: string;
 };
 
 export type PeopleSettings = {
