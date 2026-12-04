@@ -6,6 +6,7 @@ import type {
   MediaItem,
   ModeInfo,
   NavLinkItem,
+  ProgramItem,
   SiteContent,
   SocialLinkItem,
 } from "@/lib/types";
@@ -14,6 +15,7 @@ export type SectionTab =
   | "about"
   | "contributors"
   | "contact"
+  | "programs"
   | "distribution"
   | "collaboration"
   | "partnership"
@@ -47,7 +49,7 @@ export default function CmsSections({
     { label: "Merch", href: "/collections/merch" },
     { label: "News", href: "/news" },
     { label: "About", href: "/about" },
-    { label: "Service", href: "/service" },
+    { label: "Our Program", href: "/service" },
     { label: "Contact", href: "/contact" },
   ];
   const social: SocialLinkItem[] = content.social ?? [];
@@ -247,6 +249,19 @@ export default function CmsSections({
             Mengatur halaman <code>/contact</code>, WhatsApp notifikasi checkout, dan rekening transfer bank.
           </p>
         </div>
+        <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-2">
+          <label className="block text-xs font-semibold text-slate-700">Intro Halaman Contact</label>
+          <p className="text-[11px] text-slate-500">
+            Pisahkan paragraf dengan satu baris kosong. Paragraf pertama tampil sebagai kalimat besar,
+            paragraf berikutnya tampil sebagai isi di bawahnya.
+          </p>
+          <textarea
+            rows={8}
+            value={people.contactIntro ?? ""}
+            onChange={(e) => setPeople({ contactIntro: e.target.value })}
+            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+          />
+        </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
             <div className="grid grid-cols-2 gap-3">
@@ -281,12 +296,12 @@ export default function CmsSections({
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Telepon / Studio</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">WhatsApp di halaman Contact (pisahkan dengan koma)</label>
                 <input
                   type="text"
                   value={people.contactPhone ?? ""}
                   onChange={(e) => setPeople({ contactPhone: e.target.value })}
-                  placeholder="08xx-xxxx-xxxx"
+                  placeholder="0851xxx (Iyan), 0895xxx (Fahrul)"
                   className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
                 />
               </div>
@@ -373,6 +388,177 @@ export default function CmsSections({
     );
   }
 
+  if (tab === "programs") {
+    const programs: ProgramItem[] = service.programs ?? [];
+    const setProgram = (id: string, patch: Partial<ProgramItem>) =>
+      setService({ programs: programs.map((x) => (x.id === id ? { ...x, ...patch } : x)) });
+    const move = (idx: number, dir: -1 | 1) => {
+      const next = [...programs];
+      const j = idx + dir;
+      if (j < 0 || j >= next.length) return;
+      [next[idx], next[j]] = [next[j], next[idx]];
+      setService({ programs: next }, "Ubah urutan program");
+    };
+    const detailFields: { key: keyof ProgramItem; label: string }[] = [
+      { key: "audience", label: "Peserta" },
+      { key: "tools", label: "Alat" },
+      { key: "format", label: "Format" },
+      { key: "place", label: "Tempat" },
+      { key: "duration", label: "Durasi" },
+    ];
+    return (
+      <>
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900">Program List</h1>
+            <p className="text-sm text-slate-500">
+              Tampil di halaman Our Program (<code>/service</code>) di website utama.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              setService(
+                {
+                  programs: [
+                    ...programs,
+                    { id: `program-${Date.now()}`, title: "Program Baru", subtitle: "", description: "" },
+                  ],
+                },
+                "Tambah program baru",
+              )
+            }
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            Tambah Program
+          </button>
+        </div>
+
+        <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-2 max-w-3xl">
+          <label className="block text-xs font-semibold text-slate-700">Intro Our Program</label>
+          <p className="text-[11px] text-slate-500">
+            Pisahkan paragraf dengan satu baris kosong. Paragraf pertama tampil sebagai kalimat besar,
+            paragraf berikutnya tampil sebagai isi di bawahnya.
+          </p>
+          <textarea
+            rows={10}
+            value={service.programIntro ?? ""}
+            onChange={(e) => setService({ programIntro: e.target.value })}
+            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+          />
+        </div>
+
+        <div className="space-y-3 max-w-3xl">
+          {programs.length === 0 && (
+            <div className="bg-white rounded-xl border border-slate-200 p-6 text-sm text-slate-500">
+              Belum ada program. Klik &quot;Tambah Program&quot; untuk menambahkan.
+            </div>
+          )}
+          {programs.map((p, idx) => (
+            <div key={p.id} className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-bold text-slate-400">#{idx + 1}</span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => move(idx, -1)}
+                    disabled={idx === 0}
+                    className="px-2 py-0.5 text-xs text-slate-600 hover:bg-slate-100 rounded disabled:opacity-30 cursor-pointer"
+                    title="Naik"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => move(idx, 1)}
+                    disabled={idx === programs.length - 1}
+                    className="px-2 py-0.5 text-xs text-slate-600 hover:bg-slate-100 rounded disabled:opacity-30 cursor-pointer"
+                    title="Turun"
+                  >
+                    ↓
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setService(
+                        { programs: programs.filter((x) => x.id !== p.id) },
+                        `Hapus program ${p.title}`,
+                      )
+                    }
+                    className="p-1 text-red-600 hover:bg-red-50 rounded cursor-pointer"
+                    title="Hapus"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  value={p.title}
+                  onChange={(e) => setProgram(p.id, { title: e.target.value })}
+                  placeholder="Nama program (mis. Zine Workshop)"
+                  className="px-3 py-1.5 text-sm border border-slate-300 rounded-lg"
+                />
+                <input
+                  type="text"
+                  value={p.subtitle ?? ""}
+                  onChange={(e) => setProgram(p.id, { subtitle: e.target.value })}
+                  placeholder="Sub judul (mis. Klasifikazine)"
+                  className="px-3 py-1.5 text-sm border border-slate-300 rounded-lg"
+                />
+              </div>
+              <textarea
+                rows={4}
+                value={p.description ?? ""}
+                onChange={(e) => setProgram(p.id, { description: e.target.value })}
+                placeholder="Deskripsi program"
+                className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg"
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {detailFields.map((f) => (
+                  <input
+                    key={f.key}
+                    type="text"
+                    value={(p[f.key] as string | undefined) ?? ""}
+                    onChange={(e) => setProgram(p.id, { [f.key]: e.target.value } as Partial<ProgramItem>)}
+                    placeholder={`${f.label} (opsional)`}
+                    className="px-3 py-1.5 text-xs border border-slate-300 rounded-lg"
+                  />
+                ))}
+                <div className="flex items-center gap-2">
+                  {p.photo && (
+                    <img
+                      src={media.find((m) => m.path === p.photo)?.previewUrl ?? p.photo}
+                      alt=""
+                      className="w-8 h-10 object-cover rounded border border-slate-200"
+                    />
+                  )}
+                  <select
+                    value={p.photo ?? ""}
+                    onChange={(e) => setProgram(p.id, { photo: e.target.value || undefined })}
+                    className="flex-1 min-w-0 px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"
+                  >
+                    <option value="">Foto (pilih dari Media)</option>
+                    {p.photo && !media.some((m) => m.path === p.photo) && (
+                      <option value={p.photo}>{p.photo}</option>
+                    )}
+                    {media.map((m) => (
+                      <option key={m.path} value={m.path}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </>
+    );
+  }
+
   if (tab === "distribution" || tab === "collaboration" || tab === "partnership") {
     const map = {
       distribution: {
@@ -403,7 +589,7 @@ export default function CmsSections({
         <div>
           <h1 className="text-2xl font-bold text-slate-900">{map.heading}</h1>
           <p className="text-sm text-slate-500">
-            Tampil di halaman <code>/service</code> dan <code>/{tab}</code> di website utama.
+            Tampil di halaman Our Program (<code>/service</code>) dan <code>/{tab}</code> di website utama.
           </p>
         </div>
         <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4 max-w-3xl">
@@ -711,7 +897,7 @@ export default function CmsSections({
     const infoLinks = footer.infoLinks ?? [
       { label: "About", href: "/about" },
       { label: "Contact", href: "/contact" },
-      { label: "Service", href: "/service" },
+      { label: "Our Program", href: "/service" },
       { label: "Distribution", href: "/distribution" },
       { label: "Terms", href: "/terms" },
       { label: "News", href: "/news" },

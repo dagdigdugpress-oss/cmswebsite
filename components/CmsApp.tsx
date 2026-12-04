@@ -23,6 +23,7 @@ import {
   Plus,
   Search,
   Share2,
+  Sparkles,
   ShoppingBag,
   Trash2,
   Truck,
@@ -57,6 +58,7 @@ const SECTION_TABS = new Set<string>([
   "about",
   "contributors",
   "contact",
+  "programs",
   "distribution",
   "collaboration",
   "partnership",
@@ -400,9 +402,18 @@ export default function CmsApp({ initialAuthed }: { initialAuthed: boolean }) {
 
             <div>
               <div className="px-3 mb-1 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
-                Service
+                Our Program
               </div>
               <div className="space-y-0.5">
+                <button
+                  onClick={() => setTab("programs")}
+                  className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-left transition cursor-pointer ${
+                    tab === "programs" ? "bg-blue-600/20 text-white font-semibold" : "hover:bg-slate-800"
+                  }`}
+                >
+                  <Sparkles className="w-4 h-4 shrink-0" />
+                  Program List
+                </button>
                 <button
                   onClick={() => setTab("distribution")}
                   className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-left transition cursor-pointer ${
